@@ -1,0 +1,1112 @@
+{
+  "name": "Dentist Outbound Slot Booking",
+  "nodes": [
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        240
+      ],
+      "id": "837c58e9-8b03-41cd-b758-951518a0dcee",
+      "name": "Wait",
+      "webhookId": "29fa8320-a695-4423-98ad-c4089b148c6e"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.vapi.ai/call/{{$json.id}}\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1584,
+        240
+      ],
+      "id": "16074a58-d01e-4662-8932-39d3dc763b75",
+      "name": "getting caller id",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "E0ulC6QKRp7ZtEu4",
+          "name": "Bearer Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.vapi.ai/call",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"assistantId\": \"b6cff345-8e7d-43e3-a876-3b798b11b1be\",\n  \"phoneNumberId\": \"a31e846e-c727-4779-8282-dc2ba3fb913d\",\n  \"customer\": {\n    \"number\": \"+91{{$json.PhoneNumber}}\",\n    \"name\": \"{{$json.Name}}\"\n  },\n  \"assistantOverrides\": {\n    \"variableValues\": {\n      \"customer_name\": \"{{$json.Name}}\",\n      \n      \"preferred_date\": \"{{ DateTime.fromISO($json.preferred_date).toFormat('d LLLL yyyy') }}\",\n      \n      \"preferred_time\": \"{{$json.preferred_time}}\",\n      \n      \"availability_status\": \"{{$json.availability_status}}\",\n      \n      \"available_slots\": \"{{ $json.available_slots.map(slot => DateTime.fromISO(slot.date).toFormat('d LLLL yyyy') + ' at ' + slot.time).join(', ') }}\",\n      \n      \"data_sufficient\": \"{{$json.data_sufficient}}\",\n      \n      \"phone_number_format_valid\": \"{{$json.phone_number_format_valid}}\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1168,
+        240
+      ],
+      "id": "3ea807a8-2c9a-407e-b6a5-7318be871168",
+      "name": "calling to user",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "36chst1SlOqITNyy",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1792,
+        240
+      ],
+      "id": "04b7ede9-c54d-409f-8884-6614d1ffd88e",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "adddfc08-c8b0-4cc5-b4ab-17471716d551",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ended",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2000,
+        240
+      ],
+      "id": "62abac20-6bb2-4496-a6f6-fe477ca54b77",
+      "name": "checking call status"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2208,
+        416
+      ],
+      "id": "d1ce4b68-95cd-4bdc-b980-0e9cd44af565",
+      "name": "polling",
+      "webhookId": "c9444ee3-50a1-4cb6-8947-28ce5226dcea"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY",
+          "mode": "list",
+          "cachedResultName": "patients data ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        192
+      ],
+      "id": "c88035af-3e32-4dc9-af1e-7263277d8469",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk",
+          "mode": "list",
+          "cachedResultName": "slots",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "973683a2-fcc0-43d8-b0f7-af5145a31a96",
+      "name": "slots",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let slots = [];\nlet user = null;\n\n// ---------- STEP 1: Extract slots and user ----------\nfor (const item of items) {\n\n  // Extract slot rows\n  if (item.json.Date && item.json.Time) {\n\n    slots.push({\n      date: item.json.Date.toString().trim(),\n      time: item.json.Time.toString().trim(),\n      status: (item.json.status || \"\").toString().trim().toLowerCase()\n    });\n\n  }\n\n  // Extract user row\n  if (item.json.PhoneNumber || item.json[\"Name \"] || item.json[\"Preffered Date\"] || item.json[\"Preffered Time \"]) {\n\n    user = {\n      name: (item.json[\"Name \"] || \"\").toString().trim(),\n\n      phone: (item.json.PhoneNumber || \"\").toString().trim(),\n\n      // ✅ FIXED MAPPING\n      preferred_date: (item.json[\"Preffered Date\"] || \"\").toString().trim(),\n\n      preferred_time: (item.json[\"Preffered Time \"] || \"\").toString().trim(),\n\n      call_status: (item.json.call_status || \"\").toString().trim().toLowerCase()\n    };\n\n  }\n\n}\n\n// ---------- STEP 2: Phone validation ----------\nfunction validatePhone(phone) {\n\n  if (!phone) return false;\n\n  const digits = phone.replace(/\\D/g, \"\");\n\n  return digits.length === 10;\n\n}\n\n// ---------- STEP 3: Initialize ----------\nlet data_sufficient = true;\nlet phone_number_format_valid = true;\nlet availability_status = \"Not Available\";\nlet available_slots = [];\n\n// ---------- STEP 4: Validate user ----------\nif (!user) {\n\n  data_sufficient = false;\n\n} else {\n\n  if (!user.name || !user.phone || !user.preferred_date || !user.preferred_time) {\n\n    data_sufficient = false;\n\n  }\n\n  phone_number_format_valid = validatePhone(user.phone);\n\n}\n\n// ---------- STEP 5: Validate slots ----------\nif (!slots || slots.length === 0) {\n\n  data_sufficient = false;\n\n}\n\n// ---------- STEP 6: Check availability ----------\nif (data_sufficient) {\n\n  for (const slot of slots) {\n\n    if (\n      slot.date === user.preferred_date &&\n      slot.time === user.preferred_time &&\n      slot.status === \"available\"\n    ) {\n\n      availability_status = \"Available\";\n      break;\n\n    }\n\n  }\n\n}\n\n// ---------- STEP 7: Extract available slots ----------\navailable_slots = slots\n  .filter(slot => slot.status === \"available\")\n  .map(slot => ({\n    date: slot.date,\n    time: slot.time\n  }));\n\n// ---------- STEP 8: Final output ----------\nreturn [\n  {\n    json: {\n\n      Name: user?.name || \"\",\n\n      PhoneNumber: user?.phone || \"\",\n\n      preferred_date: user?.preferred_date || \"\",\n\n      preferred_time: user?.preferred_time || \"\",\n\n      availability_status,\n\n      available_slots,\n\n      data_sufficient,\n\n      phone_number_format_valid\n\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        0
+      ],
+      "id": "c3d1e730-3b6f-4208-9cc0-cfb8c149784d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "08138008-e999-47c2-8cb9-bdd62dde7a6c",
+              "leftValue": "={{$json[\"status\"]}}",
+              "rightValue": "=Available",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "7628b626-db18-4277-9aa9-0e94e82ca88f",
+      "name": "checking availability"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        560,
+        176
+      ],
+      "id": "08f95e84-3aaa-4412-ad22-2f7092556976",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY",
+          "mode": "list",
+          "cachedResultName": "patients data ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "call_status": "Completed",
+            "PhoneNumber": "={{ $json.phone_number }}"
+          },
+          "matchingColumns": [
+            "PhoneNumber"
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PhoneNumber",
+              "displayName": "PhoneNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Preffered Time ",
+              "displayName": "Preffered Time ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preffered Date",
+              "displayName": "Preffered Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2432,
+        -96
+      ],
+      "id": "ac233377-df43-4f56-920e-79cae69d1b67",
+      "name": "Updating User status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "93f5b7a9-e290-4061-a3ea-0ea78082a5e8",
+              "leftValue": "={{ $json.data_sufficient }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "58bee9fa-7522-4c4c-8e9a-66bb95a44620",
+      "name": "checking data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8242f89c-2727-4a9e-a2e9-edab8048ee8e",
+              "leftValue": "={{ $json.phone_number_format_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1392,
+        -16
+      ],
+      "id": "c1e59d8e-2b74-4f6d-893a-975e80c80f95",
+      "name": "Verifying Mobile Number"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Safe extraction of structured outputs and phone number\n\nlet structuredOutputs = [];\n\n// Check if structured outputs exist safely\nif (\n  items[0].json.artifact &&\n  items[0].json.artifact.structuredOutputs\n) {\n  structuredOutputs = items[0].json.artifact.structuredOutputs;\n}\n\n// Convert structured outputs into object\nlet result = {};\n\nfor (const key in structuredOutputs) {\n\n  const entry = structuredOutputs[key];\n\n  if (entry && entry.name) {\n    result[entry.name] = entry.result;\n  }\n\n}\n\n// Extract phone number safely\nlet phoneNumberRaw = \"\";\n\nif (items[0].json.customer && items[0].json.customer.number) {\n  phoneNumberRaw = items[0].json.customer.number.toString();\n}\n\n// Remove +91 from beginning safely\nlet phoneNumberClean = phoneNumberRaw.replace(/^\\+91/, \"\");\n\n// Validate phone number format\nlet phoneNumberFormatValid = /^\\d{10}$/.test(phoneNumberClean);\n\n// Extract call info safely\nconst callStatus = items[0].json.status || \"\";\nconst endedReason = items[0].json.endedReason || \"\";\n\n// Extract customer name safely\nconst customerName =\n  result.customer_name ||\n  (items[0].json.customer && items[0].json.customer.name) ||\n  \"\";\n\n// Extract booking details safely\nconst bookingStatus =\n  result.booking_status ||\n  (callStatus === \"ended\" ? \"completed\" : \"no-response\");\n\nconst confirmedDate = result.confirmed_date || \"\";\n\n// ✅ Normalize confirmed time to \"h:mm AM/PM\"\nfunction normalizeTime(timeStr) {\n\n  if (!timeStr) return \"\";\n\n  // Extract time from any format like:\n  // \"16 February 2026 at 5:00 PM\"\n  // \"5:00PM\"\n  // \"05:00 PM\"\n  // \"5:00 PM\"\n\n  const match = timeStr.match(/(\\d{1,2}):(\\d{2})\\s*(AM|PM)/i);\n\n  if (!match) return \"\";\n\n  let hour = parseInt(match[1], 10);\n  let minute = match[2];\n  let period = match[3].toUpperCase();\n\n  return `${hour}:${minute} ${period}`;\n}\n\nconst confirmedTime = normalizeTime(result.confirmed_time);\n\nconst intent = result.intent || \"no-answer\";\n\nconst needsAlternativeSlot =\n  result.needs_alternative_slot !== undefined\n    ? result.needs_alternative_slot\n    : false;\n\n// Check if sufficient data exists\nconst dataSufficient =\n  phoneNumberFormatValid &&\n  customerName !== \"\";\n\n// Final output\nreturn [\n  {\n    json: {\n\n      phone_number_raw: phoneNumberRaw,\n\n      phone_number: phoneNumberClean,\n\n      phone_number_format_valid: phoneNumberFormatValid,\n\n      customer_name: customerName,\n\n      booking_status: bookingStatus,\n\n      confirmed_date: confirmedDate,\n\n      confirmed_time: confirmedTime,\n\n      intent: intent,\n\n      needs_alternative_slot: needsAlternativeSlot,\n\n      call_status: callStatus,\n\n      ended_reason: endedReason,\n\n      structured_outputs_found: Object.keys(structuredOutputs).length > 0,\n\n      data_sufficient: dataSufficient\n\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        144
+      ],
+      "id": "a8f7690f-a98c-44a5-ba43-8c0b3b25677a",
+      "name": "converting the call data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LTXKbI4e3KvtUOCWK_-9F9Scm_NgZ62RNhxBZfDGRww",
+          "mode": "list",
+          "cachedResultName": "user details after calling ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LTXKbI4e3KvtUOCWK_-9F9Scm_NgZ62RNhxBZfDGRww/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LTXKbI4e3KvtUOCWK_-9F9Scm_NgZ62RNhxBZfDGRww/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "booking_status": "={{ $json.booking_status }}",
+            "confirmed_date": "={{ $json.confirmed_date }}",
+            "confirmed_time": "={{ $json.confirmed_time }}",
+            "intent": "={{ $json.intent }}",
+            "phone_number": "={{ $json.phone_number }}",
+            "call_status": "={{ $json.call_status }}",
+            "ended_reason": "={{ $json.ended_reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "booking_status",
+              "displayName": "booking_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confirmed_date",
+              "displayName": "confirmed_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confirmed_time",
+              "displayName": "confirmed_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ended_reason",
+              "displayName": "ended_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2416,
+        144
+      ],
+      "id": "e7c61fdd-af42-4ba7-9997-92979532a8f2",
+      "name": "Storing appointment details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "14ea056b-c180-4ad4-979c-701c519850b3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY",
+          "mode": "list",
+          "cachedResultName": "patients data ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uxfYuXfcA11gS8QmUtsNB8U0skV119ZSOY82r047_JY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "PhoneNumber": "={{ $json.PhoneNumber }}",
+            "call_status": "Completed(\"Invalid Number\")"
+          },
+          "matchingColumns": [
+            "PhoneNumber"
+          ],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "PhoneNumber",
+              "displayName": "PhoneNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Preffered Time ",
+              "displayName": "Preffered Time ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preffered Date",
+              "displayName": "Preffered Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "call_status",
+              "displayName": "call_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "ba863fbc-daf2-4e65-8a96-a15d174039e3",
+      "name": "updating incorrect phoe number",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7a0ee4fd-8fc4-4db5-868a-3f4dd4481714",
+              "leftValue": "={{$json.confirmed_date}}",
+              "rightValue": "=",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "4e8fc454-9e17-45b1-b1dc-ddee7501f95e",
+              "leftValue": "={{$json.confirmed_time}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2416,
+        384
+      ],
+      "id": "4c7667e7-cc98-416e-8ea8-6b6b1396ac89",
+      "name": "checking null values"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk",
+          "mode": "list",
+          "cachedResultName": "slots",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HTEPK9ocaSMK31imRWLtVHYDm8qSUmSrhltIBJ1TDPk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "Unavailable ",
+            "MatchKey": "={{ \nDateTime.fromFormat(\n  $json.confirmed_date + ' ' + $json.confirmed_time,\n  'yyyy-MM-dd h:mm a'\n).toFormat('yyyyMMddHH')\n}}"
+          },
+          "matchingColumns": [
+            "MatchKey"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "MatchKey",
+              "displayName": "MatchKey",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        480
+      ],
+      "id": "1ebd9dd5-9908-4607-b28f-90518cdea7fb",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "E6xp8C2soA18xIuA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8efbc2f-badf-45e4-99cc-614535b10efb",
+              "leftValue": "={{ ($json.call_status || \"\").trim().toLowerCase() }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        256,
+        192
+      ],
+      "id": "6df01cc1-410b-4449-82a8-677940a4861c",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        80
+      ],
+      "id": "f9a5b6b5-c5e2-4da2-9c90-e609dba0334b",
+      "name": "Mannual Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "getting caller id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calling to user": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getting caller id": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "checking call status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checking call status": {
+      "main": [
+        [
+          {
+            "node": "converting the call data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "polling": {
+      "main": [
+        [
+          {
+            "node": "getting caller id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "slots": {
+      "main": [
+        [
+          {
+            "node": "checking availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "checking data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checking availability": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "checking data": {
+      "main": [
+        [
+          {
+            "node": "Verifying Mobile Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifying Mobile Number": {
+      "main": [
+        [
+          {
+            "node": "calling to user",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "updating incorrect phoe number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "converting the call data": {
+      "main": [
+        [
+          {
+            "node": "Updating User status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Storing appointment details",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "checking null values",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "checking null values": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mannual Trigger": {
+      "main": [
+        [
+          {
+            "node": "slots",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9023ecf9-9339-4deb-a95d-5d2678e1ffd6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d00036061d18643714908579ac56b87b77690ee2c5ff878ac93a31b1f12212b9"
+  },
+  "id": "jYJ19UyL4usLPwB5",
+  "tags": []
+}
